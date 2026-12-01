@@ -42,7 +42,7 @@ def apply(pos,path):
   p[b]=c
  if c in 'bw' and xy(path[-1])[1]==(7 if c=='b' else 0):p[path[-1]]=c.upper()
  return ''.join(p)
-TT={};NODES=0;BUDGET=60000
+NODES=0;BUDGET=60000
 def ev(pos,side):
  me=side;op='w' if side=='b' else 'b';d=1 if side=='b' else -1;s=0
  for i,c in enumerate(pos):
@@ -54,8 +54,7 @@ def ev(pos,side):
 def neg(pos,side,depth,a,b):
  global NODES;NODES+=1
  if NODES>BUDGET or depth==0:return ev(pos,side)
- op='w' if side=='b' else 'b';key=(pos,side);t=TT.get(key)
- if t and t[0]>=depth:return t[1]
+ op='w' if side=='b' else 'b'
  ms=gen(pos,side)
  if not ms:return -50000+depth
  best=-10**9
@@ -64,7 +63,7 @@ def neg(pos,side,depth,a,b):
   if v>best:best=v
   if v>a:a=v
   if a>=b:break
- TT[key]=(depth,best);return best
+ return best
 def choose(g):
  if not isinstance(g,dict):return""
  pos=g.get("position") or g.get("board") or"";side=g.get("turn") or g.get("side") or""
@@ -72,11 +71,11 @@ def choose(g):
   parts=pos.split()
   if parts:pos=parts[0];side=parts[1] if len(parts)>=2 else side
  side='b' if not side or str(side).lower().startswith('b') else'w';legal=g.get("legal_moves") or g.get("moves") or[]
- NODES=0;TT.clear();ms=gen(pos,side)
+ global NODES;NODES=0;ms=gen(pos,side)
  if not ms:return legal[0] if legal else""
  best="";bv=-10**9;op='w' if side=='b' else'b'
  for mv,np in ms:
-  v=-neg(np,op,5,-10**9,10**9)
+  v=-neg(np,op,6,-10**9,10**9)
   if v>bv:bv=v;best=mv
  if best not in legal:best=legal[0]
  return best
